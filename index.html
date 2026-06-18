@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlow - Interactive To-Do List</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Dark Mode Toggle -->
+    <button
+      class="theme-toggle"
+      id="themeToggle"
+      title="Toggle dark/light mode"
+    >
+      <span class="sun-icon">☀️</span>
+      <span class="moon-icon">🌙</span>
+    </button>
+
+    <!-- Main Container -->
+    <div class="container">
+      <!-- Header Section -->
+      <header class="header">
+        <div class="header-content">
+          <h1 class="logo">
+            <span class="logo-icon">✓</span>
+            <span class="logo-text">TaskFlow</span>
+          </h1>
+          <p class="tagline" id="motivationalQuote">
+            Stay productive, stay organized!
+          </p>
+        </div>
+        <div class="header-actions">
+          <button class="btn-icon" id="refreshQuote" title="Get new quote">
+            <span>💡</span>
+          </button>
+          <button class="btn-icon" id="statsBtn" title="View statistics">
+            <span>📊</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Left Sidebar -->
+        <aside class="sidebar">
+          <!-- Add Task Form -->
+          <div class="add-task-section">
+            <h2>New Task</h2>
+            <form id="taskForm" class="task-form">
+              <input
+                type="text"
+                id="taskInput"
+                class="task-input"
+                placeholder="Add a new task..."
+                required
+              />
+              <div class="form-row">
+                <select id="prioritySelect" class="form-select">
+                  <option value="Medium">Priority</option>
+                  <option value="High">🔴 High</option>
+                  <option value="Medium">🟡 Medium</option>
+                  <option value="Low">🟢 Low</option>
+                </select>
+                <select id="categorySelect" class="form-select">
+                  <option value="Work">Category</option>
+                  <option value="Work">Work</option>
+                  <option value="Personal">Personal</option>
+                  <option value="Shopping">Shopping</option>
+                  <option value="Health">Health</option>
+                  <option value="Fitness">Fitness</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <input type="date" id="dueDateInput" class="form-input" />
+                <input type="time" id="dueTimeInput" class="form-input" />
+              </div>
+              <button type="submit" class="btn-primary btn-add-task">
+                <span>+</span> Add Task
+              </button>
+            </form>
+          </div>
+
+          <!-- Quick Stats -->
+          <div class="stats-card">
+            <div class="stat-item">
+              <span class="stat-label">Total</span>
+              <span class="stat-value" id="totalTasks">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Completed</span>
+              <span class="stat-value completed" id="completedTasks">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Pending</span>
+              <span class="stat-value pending" id="pendingTasks">0</span>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="progress-section">
+            <div class="progress-header">
+              <span class="progress-label">Progress</span>
+              <span class="progress-percentage" id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+            <div class="progress-text" id="progressText">No tasks yet</div>
+          </div>
+
+          <!-- Export/Import -->
+          <div class="export-import-section">
+            <button class="btn-secondary" id="exportBtn">
+              📥 Export Tasks
+            </button>
+            <button class="btn-secondary" id="importBtn">
+              📤 Import Tasks
+            </button>
+            <input
+              type="file"
+              id="importFile"
+              accept=".json"
+              style="display: none"
+            />
+          </div>
+        </aside>
+
+        <!-- Main Task Area -->
+        <section class="task-area">
+          <!-- Filter & Sort Section -->
+          <div class="controls-section">
+            <div class="search-box">
+              <input
+                type="text"
+                id="searchInput"
+                class="search-input"
+                placeholder="🔍 Search tasks..."
+              />
+            </div>
+
+            <div class="filters-container">
+              <div class="filter-group">
+                <button class="filter-btn active" data-filter="all">
+                  All Tasks
+                </button>
+                <button class="filter-btn" data-filter="active">Active</button>
+                <button class="filter-btn" data-filter="completed">
+                  Completed
+                </button>
+                <button class="filter-btn" data-filter="high-priority">
+                  🔴 High Priority
+                </button>
+              </div>
+
+              <div class="sort-group">
+                <select id="sortSelect" class="sort-select">
+                  <option value="date-desc">Newest First</option>
+                  <option value="date-asc">Oldest First</option>
+                  <option value="priority">By Priority</option>
+                  <option value="name">Alphabetical</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tasks Container -->
+          <div class="tasks-container" id="tasksContainer">
+            <!-- Tasks will be dynamically added here -->
+          </div>
+
+          <!-- Empty State -->
+          <div class="empty-state" id="emptyState">
+            <div class="empty-illustration">🎯</div>
+            <h3>No tasks yet!</h3>
+            <p>
+              Create your first task to get started. Let's make it a productive
+              day!
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Category Legend -->
+    <div class="category-legend">
+      <div class="legend-item">
+        <span class="legend-color" style="background-color: #ff6b6b"></span>
+        <span>Work</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-color" style="background-color: #4ecdc4"></span>
+        <span>Personal</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-color" style="background-color: #ffe66d"></span>
+        <span>Shopping</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-color" style="background-color: #95e1d3"></span>
+        <span>Health</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-color" style="background-color: #f38181"></span>
+        <span>Fitness</span>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+      <span id="toastMessage"></span>
+    </div>
+
+    <!-- Confetti Container -->
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <!-- Statistics Modal -->
+    <div class="modal" id="statsModal">
+      <div class="modal-content">
+        <button class="modal-close" id="closeStats">&times;</button>
+        <h2>📊 Productivity Insights</h2>
+
+        <div class="stats-grid">
+          <div class="stats-box">
+            <span class="stats-icon">📝</span>
+            <div class="stats-info">
+              <h4>Total Tasks</h4>
+              <p id="statsTotalTasks">0</p>
+            </div>
+          </div>
+
+          <div class="stats-box">
+            <span class="stats-icon">✅</span>
+            <div class="stats-info">
+              <h4>Completed</h4>
+              <p id="statsCompletedTasks">0</p>
+            </div>
+          </div>
+
+          <div class="stats-box">
+            <span class="stats-icon">⏳</span>
+            <div class="stats-info">
+              <h4>Pending</h4>
+              <p id="statsPendingTasks">0</p>
+            </div>
+          </div>
+
+          <div class="stats-box">
+            <span class="stats-icon">📈</span>
+            <div class="stats-info">
+              <h4>Completion Rate</h4>
+              <p id="statsCompletionRate">0%</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="category-stats">
+          <h3>Tasks by Category</h3>
+          <div id="categoryStatsContainer" class="category-stats-container">
+            <!-- Will be populated dynamically -->
+          </div>
+        </div>
+
+        <div class="priority-stats">
+          <h3>Tasks by Priority</h3>
+          <div id="priorityStatsContainer" class="priority-stats-container">
+            <!-- Will be populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div class="modal" id="editModal">
+      <div class="modal-content edit-modal-content">
+        <button class="modal-close" id="closeEdit">&times;</button>
+        <h2>Edit Task</h2>
+
+        <form id="editForm" class="task-form">
+          <input
+            type="text"
+            id="editTaskInput"
+            class="task-input"
+            placeholder="Task description..."
+            required
+          />
+
+          <div class="form-row">
+            <select id="editPrioritySelect" class="form-select">
+              <option value="High">🔴 High</option>
+              <option value="Medium">🟡 Medium</option>
+              <option value="Low">🟢 Low</option>
+            </select>
+            <select id="editCategorySelect" class="form-select">
+              <option value="Work">Work</option>
+              <option value="Personal">Personal</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Health">Health</option>
+              <option value="Fitness">Fitness</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <input type="date" id="editDueDateInput" class="form-input" />
+            <input type="time" id="editDueTimeInput" class="form-input" />
+          </div>
+
+          <div class="modal-buttons">
+            <button type="submit" class="btn-primary">Save Changes</button>
+            <button type="button" class="btn-secondary" id="cancelEdit">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Help -->
+    <div class="keyboard-help" id="keyboardHelp">
+      <h3>⌨️ Keyboard Shortcuts</h3>
+      <ul>
+        <li><kbd>Enter</kbd> - Add new task (when input focused)</li>
+        <li><kbd>Ctrl/Cmd + F</kbd> - Focus search</li>
+        <li><kbd>Ctrl/Cmd + K</kbd> - Clear all tasks</li>
+        <li><kbd>?</kbd> - Toggle help (coming soon)</li>
+      </ul>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
